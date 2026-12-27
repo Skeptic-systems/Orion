@@ -9,7 +9,7 @@
     "badge": "Open Source",
     "titleBefore": "Votre",
     "titleAfter": ", Magnifiquement Minimisé",
-    "description": "Un mini lecteur de bureau léger pour Spotify. Construit avec Tauri + React, avec authentification OAuth, plusieurs dispositions et une sensation native.",
+    "description": "Un mini lecteur de bureau léger pour Spotify. Écrit en Rust, avec authentification OAuth, plusieurs dispositions et une sensation native.",
     "downloadButton": "Télécharger Maintenant",
     "githubButton": "Voir sur GitHub"
   },
@@ -30,7 +30,7 @@
     },
     "performance": {
       "title": "Ultra Rapide",
-      "description": "Construit avec Tauri et Rust pour des performances exceptionnelles et une utilisation minimale des ressources."
+      "description": "Construit avec Rust pour des performances exceptionnelles et une utilisation minimale des ressources."
     },
     "secure": {
       "title": "Sécurisé et Privé",
@@ -43,12 +43,12 @@
   },
   "download": {
     "sectionTitle": "Télécharger Orion",
-    "sectionDescription": "Commencez gratuitement avec Orion. Disponible pour Windows et Linux.",
+    "sectionDescription": "Commencez gratuitement avec Orion. Disponible pour Windows.",
     "latestVersion": "Dernière Version",
     "loading": "Chargement des informations de version...",
     "windowsDescription": "Windows 10/11 (64-bit)",
-    "macosDescription": "macOS 11+ (Intel & Apple Silicon)",
-    "linuxDescription": "Ubuntu, Debian, Fedora (64-bit)",
+    "macosDescription": "macOS 11+ (Intel & Apple Silicon), v0.9.1",
+    "linuxDescription": "Ubuntu, Debian, Fedora (64-bit), v0.9.1",
     "downloadButton": "Télécharger",
     "viewReleases": "Voir Toutes les Versions",
     "systemRequirements": "Configuration requise et instructions d'installation",
@@ -139,7 +139,7 @@
     "viewAll": "Voir tous →"
   },
   "footer": {
-    "description": "Un mini lecteur Spotify léger construit avec Tauri, React et l'amour de la musique.",
+    "description": "Un mini lecteur Spotify léger construit avec Rust et l'amour de la musique.",
     "product": "Produit",
     "features": "Fonctionnalités",
     "download": "Télécharger",

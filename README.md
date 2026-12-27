@@ -1,7 +1,7 @@
 <div align="center">
   <img src="./.assets/logo.png?raw=1" alt="Orion logo" width="120" height="120">
   <h1>Orion</h1>
-  <p>A lightweight desktop mini player for Spotify, built with Tauri, React, and Rust.</p>
+  <p>A lightweight desktop mini player for Spotify, written in Rust.</p>
   <p>
     <a href="https://minify.skeptic.run"><strong>Website</strong></a>
     ·
@@ -10,8 +10,7 @@
     <a href="https://github.com/Skeptic-systems/Orion/releases/latest"><strong>Download</strong></a>
   </p>
   <p>
-    <img src="https://img.shields.io/badge/Tauri-2-FFC131?logo=tauri&logoColor=black" alt="Tauri 2">
-    <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
+    <img src="https://img.shields.io/badge/Rust-2024-DEA584?logo=rust&logoColor=black" alt="Rust 2024">
     <img src="https://img.shields.io/badge/Spotify-Web%20API-1DB954?logo=spotify&logoColor=white" alt="Spotify Web API">
     <img src="https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm&logoColor=white" alt="pnpm 10">
   </p>
@@ -20,7 +19,7 @@
 ## Overview
 
 Orion is a compact Spotify companion for the desktop. It runs as a native
-Tauri app, shows the current track in small always-available layouts, and keeps
+Rust app, shows the current track in small always-available layouts, and keeps
 playback controls, settings, themes, and AI-assisted recommendations close at
 hand.
 
@@ -39,17 +38,18 @@ Each user must register their own application with Spotify for Developers and co
 - Built-in themes plus a JSON-based Theme Studio for custom themes
 - AI DJ chat for recommendations and playback-aware music prompts
 - Provider settings for Spotify, YouTube Music, and AI services
-- Native desktop shell powered by Tauri and Rust
+- Native interface in Rust, drawn with egpui on GPUI
 
 ## Architecture
 
-- `apps/desktop`: Tauri 2 desktop app with React, Vite, Tailwind CSS, and Rust.
+- `apps/desktop`: Rust desktop app with egpui on GPUI.
 - `apps/www`: Next.js site for the project website and downloads.
 - `apps/docs`: Astro Starlight documentation site.
-- Rust commands handle OAuth, local callback handling, keyring access, settings,
-  and desktop integration.
-- The renderer talks to Spotify and AI providers through typed clients and
-  Tauri commands.
+- Interface, playback, OAuth, keyring access and settings live in one Rust crate.
+- A hidden WebView2 page runs what needs a browser engine: Spotify's Web Playback
+  SDK and music videos.
+- Releases are for Windows. The last version for macOS and Linux is
+  [v0.9.1](https://github.com/Skeptic-systems/Orion/releases/tag/v0.9.1).
 
 ## Getting Started
 
@@ -57,7 +57,7 @@ Each user must register their own application with Spotify for Developers and co
 
 - Node.js `>=20.19.0`
 - pnpm `10.26.2`
-- Rust toolchain with the platform-specific Tauri prerequisites
+- Rust through [rustup](https://rustup.rs/), plus the Visual Studio C++ Build Tools
 - Spotify Developer app Client ID for local development builds
 
 ### Setup

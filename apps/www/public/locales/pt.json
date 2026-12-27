@@ -9,7 +9,7 @@
     "badge": "Código Aberto",
     "titleBefore": "Seu",
     "titleAfter": ", Lindamente Minimizado",
-    "description": "Um mini player de desktop leve para Spotify. Construído com Tauri + React, com autenticação OAuth, múltiplos layouts e sensação nativa.",
+    "description": "Um mini player de desktop leve para Spotify. Escrito em Rust, com autenticação OAuth, múltiplos layouts e sensação nativa.",
     "downloadButton": "Baixar Agora",
     "githubButton": "Ver no GitHub"
   },
@@ -30,7 +30,7 @@
     },
     "performance": {
       "title": "Ultra Rápido",
-      "description": "Construído com Tauri e Rust para desempenho excepcional e uso mínimo de recursos."
+      "description": "Construído com Rust para desempenho excepcional e uso mínimo de recursos."
     },
     "secure": {
       "title": "Seguro e Privado",
@@ -43,12 +43,12 @@
   },
   "download": {
     "sectionTitle": "Baixar Orion",
-    "sectionDescription": "Comece gratuitamente com Orion. Disponível para Windows e Linux.",
+    "sectionDescription": "Comece gratuitamente com Orion. Disponível para Windows.",
     "latestVersion": "Última Versão",
     "loading": "Carregando informações da versão...",
     "windowsDescription": "Windows 10/11 (64-bit)",
-    "macosDescription": "macOS 11+ (Intel & Apple Silicon)",
-    "linuxDescription": "Ubuntu, Debian, Fedora (64-bit)",
+    "macosDescription": "macOS 11+ (Intel & Apple Silicon), v0.9.1",
+    "linuxDescription": "Ubuntu, Debian, Fedora (64-bit), v0.9.1",
     "downloadButton": "Baixar",
     "viewReleases": "Ver Todas as Versões",
     "systemRequirements": "Requisitos do sistema e instruções de instalação",
@@ -139,7 +139,7 @@
     "viewAll": "Ver todos →"
   },
   "footer": {
-    "description": "Um mini player Spotify leve construído com Tauri, React e amor pela música.",
+    "description": "Um mini player Spotify leve construído com Rust e amor pela música.",
     "product": "Produto",
     "features": "Recursos",
     "download": "Baixar",

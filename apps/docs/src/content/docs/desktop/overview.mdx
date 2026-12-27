@@ -7,7 +7,8 @@ import { Card, CardGrid, Aside, Tabs, TabItem } from '@astrojs/starlight/compone
 
 # Desktop App Overview
 
-Orion is a desktop application built with [Tauri](https://tauri.app/) and [React](https://react.dev/).
+Orion is a native desktop application written in Rust, with its interface built on
+[egpui](https://crates.io/crates/egpui) and GPUI.
 This page provides a comprehensive overview of the application's features, architecture, and how all
 the pieces work together.
 
@@ -19,7 +20,7 @@ the pieces work together.
 ├───────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                    │
 │   ┌──────────────────────────────────────────────────────────────────────────┐    │
-│   │                         User Interface (React + CSS)                      │    │
+│   │                         User Interface (egpui)                            │    │
 │   │  ┌──────────────────────────────────────────────────────────────────┐    │    │
 │   │  │                      Player Views                                 │    │    │
 │   │  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────┐   │    │    │
@@ -33,10 +34,10 @@ the pieces work together.
 │   │  └────────────────────┘  └────────────────────┘  └──────────────────┘   │    │
 │   └──────────────────────────────────────────────────────────────────────────┘    │
 │                                          │                                         │
-│                                          │ IPC (Tauri Commands/Events)             │
+│                                          │ Shared state and events                 │
 │                                          ▼                                         │
 │   ┌──────────────────────────────────────────────────────────────────────────┐    │
-│   │                          Backend (Rust + Tauri)                           │    │
+│   │                          Backend (Rust)                                   │    │
 │   │  ┌────────────────┐  ┌────────────────┐  ┌────────────────────────────┐  │    │
 │   │  │  Spotify OAuth │  │  AI Keyring    │  │  Settings Manager          │  │    │
 │   │  │  (PKCE Flow)   │  │  (API Keys)    │  │  (JSON Config)             │  │    │
@@ -64,12 +65,11 @@ Orion leverages cutting-edge technologies for optimal performance and developer 
 
 | Layer | Technology | Purpose |
 |-------|------------|---------|
-| **Runtime** | Tauri 2.0 | Native app shell, system integration |
-| **Backend** | Rust | Secure operations, OAuth, keyring access |
-| **Frontend** | React 18 | Modern UI with hooks and functional components |
-| **Build** | Vite | Fast development and optimized production builds |
-| **Styling** | CSS Variables | Theme system with runtime switching |
-| **AI** | Vercel AI SDK | Multi-provider AI integration |
+| **Language** | Rust | The whole app |
+| **Interface** | egpui on GPUI | Native windows drawn on the GPU |
+| **Web view** | WebView2 | Spotify playback and music videos |
+| **Styling** | JSON themes | Theme system with runtime switching |
+| **AI** | Provider APIs | Multi-provider AI integration |
 | **Auth** | OAuth 2.0 PKCE | Secure Spotify authentication |
 
 ## Core Features
@@ -249,7 +249,7 @@ Orion offers flexible window options for different workflows:
 │   │                          Playback Polling Loop                           │ │
 │   │                                                                          │ │
 │   │   ┌──────────────┐    ┌──────────────┐    ┌──────────────────────────┐ │ │
-│   │   │ Fetch        │───▶│ Update React │───▶│ Re-render Components     │ │ │
+│   │   │ Fetch        │───▶│ Update       │───▶│ Redraw Windows           │ │ │
 │   │   │ Currently    │    │ State        │    │ (Layout, Controls, etc.) │ │ │
 │   │   │ Playing      │    │              │    │                          │ │ │
 │   │   └──────────────┘    └──────────────┘    └──────────────────────────┘ │ │
@@ -286,7 +286,6 @@ Orion is designed to be lightweight and efficient:
 
 | Metric | Target | Description |
 |--------|--------|-------------|
-| **Download Size** | ~10MB | Significantly smaller than Electron apps |
 | **Memory Usage** | < 50MB | Efficient Rust backend |
 | **CPU (Idle)** | < 1% | Optimized polling intervals |
 | **CPU (Active)** | < 3% | During playback updates |
@@ -294,8 +293,8 @@ Orion is designed to be lightweight and efficient:
 
 ### Why So Lightweight?
 
-1. **Tauri vs Electron**: Tauri uses the system's native webview instead of bundling Chromium
-2. **Rust Backend**: Compiled native code is more efficient than Node.js
+1. **Native Interface**: Drawn directly on the GPU, without a web frontend
+2. **Rust**: Compiled native code is more efficient than Node.js
 3. **Minimal Dependencies**: Only essential libraries included
 4. **Smart Polling**: Adjusts poll rate based on playback state
 
@@ -349,7 +348,7 @@ Orion follows security best practices:
 | AI DJ | ✅ | Multi-provider AI assistant |
 | Custom Themes | ✅ | JSON-based theme creation |
 | Always on Top | ✅ | Window pinning |
-| Cross-platform | ✅ | Windows, macOS, Linux |
+| Platform | ✅ | Windows (macOS and Linux up to v0.9.1) |
 
 ## Next Steps
 

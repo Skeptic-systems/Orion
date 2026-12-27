@@ -1,5 +1,5 @@
 ---
-description: Coding Style: Guidelines for code formatting, naming conventions, and best practices across TypeScript, React, Tauri, and Next.js
+description: Coding Style: Guidelines for code formatting, naming conventions, and best practices across TypeScript, React, Rust, and Next.js
 globs: **/*.ts, **/*.tsx, **/*.js, **/*.jsx
 alwaysApply: true
 ---
@@ -60,13 +60,12 @@ function processData<T>(data: T): T {
 - Structure routes logically by resource
 - Leverage Bun's performance optimizations
 
-### Desktop Application (Tauri)
+### Desktop Application (Rust)
 
-- Follow Tauri framework conventions
-- Separate frontend React code from Rust backend
-- Use Tauri commands for system interactions
+- Format with `cargo fmt` and keep `cargo test` passing
+- Keep the interface in `src/ui` and slow work on background threads
+- Return errors with context instead of unwrapping
 - Keep performance in mind for desktop applications
-- Handle errors gracefully between frontend and backend
 
 ### Web Application (Next.js)
 

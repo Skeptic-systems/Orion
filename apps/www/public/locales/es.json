@@ -9,7 +9,7 @@
     "badge": "Código Abierto",
     "titleBefore": "Tu",
     "titleAfter": ", Bellamente Minimizado",
-    "description": "Un reproductor mini de escritorio ligero para Spotify. Construido con Tauri + React, con autenticación OAuth, múltiples diseños y sensación nativa.",
+    "description": "Un reproductor mini de escritorio ligero para Spotify. Escrito en Rust, con autenticación OAuth, múltiples diseños y sensación nativa.",
     "downloadButton": "Descargar Ahora",
     "githubButton": "Ver en GitHub"
   },
@@ -30,7 +30,7 @@
     },
     "performance": {
       "title": "Ultrarrápido",
-      "description": "Construido con Tauri y Rust para un rendimiento excepcional y uso mínimo de recursos."
+      "description": "Construido con Rust para un rendimiento excepcional y uso mínimo de recursos."
     },
     "secure": {
       "title": "Seguro y Privado",
@@ -43,12 +43,12 @@
   },
   "download": {
     "sectionTitle": "Descargar Orion",
-    "sectionDescription": "Comienza gratis con Orion. Disponible para Windows y Linux.",
+    "sectionDescription": "Comienza gratis con Orion. Disponible para Windows.",
     "latestVersion": "Última Versión",
     "loading": "Cargando información de la versión...",
     "windowsDescription": "Windows 10/11 (64-bit)",
-    "macosDescription": "macOS 11+ (Intel & Apple Silicon)",
-    "linuxDescription": "Ubuntu, Debian, Fedora (64-bit)",
+    "macosDescription": "macOS 11+ (Intel & Apple Silicon), v0.9.1",
+    "linuxDescription": "Ubuntu, Debian, Fedora (64-bit), v0.9.1",
     "downloadButton": "Descargar",
     "viewReleases": "Ver Todas las Versiones",
     "systemRequirements": "Requisitos del sistema e instrucciones de instalación",
@@ -143,7 +143,7 @@
     "viewAll": "Ver todos →"
   },
   "footer": {
-    "description": "Un reproductor mini de Spotify ligero construido con Tauri, React y amor por la música.",
+    "description": "Un reproductor mini de Spotify ligero construido con Rust y amor por la música.",
     "product": "Producto",
     "features": "Características",
     "download": "Descargar",

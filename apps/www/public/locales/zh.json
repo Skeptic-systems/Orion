@@ -9,7 +9,7 @@
     "badge": "开源",
     "titleBefore": "你的",
     "titleAfter": "，优雅极简",
-    "description": "轻量级 Spotify 桌面迷你播放器。采用 Tauri + React 构建，具有 OAuth 认证、多种布局和原生体验。",
+    "description": "轻量级 Spotify 桌面迷你播放器。采用 Rust 编写，具有 OAuth 认证、多种布局和原生体验。",
     "downloadButton": "立即下载",
     "githubButton": "在 GitHub 查看"
   },
@@ -30,7 +30,7 @@
     },
     "performance": {
       "title": "闪电般快速",
-      "description": "采用 Tauri 和 Rust 构建，性能卓越，资源占用极低。"
+      "description": "采用 Rust 构建，性能卓越，资源占用极低。"
     },
     "secure": {
       "title": "安全私密",
@@ -43,12 +43,12 @@
   },
   "download": {
     "sectionTitle": "下载 Orion",
-    "sectionDescription": "免费开始使用 Orion。支持 Windows 和 Linux。",
+    "sectionDescription": "免费开始使用 Orion。支持 Windows。",
     "latestVersion": "最新版本",
     "loading": "正在加载版本信息...",
     "windowsDescription": "Windows 10/11 (64位)",
-    "macosDescription": "macOS 11+ (Intel 和 Apple Silicon)",
-    "linuxDescription": "Ubuntu, Debian, Fedora (64位)",
+    "macosDescription": "macOS 11+ (Intel 和 Apple Silicon), v0.9.1",
+    "linuxDescription": "Ubuntu, Debian, Fedora (64位), v0.9.1",
     "downloadButton": "下载",
     "viewReleases": "查看所有版本",
     "systemRequirements": "系统要求和安装说明",
@@ -131,7 +131,7 @@
     "viewAll": "查看全部 →"
   },
   "footer": {
-    "description": "轻量级 Spotify 迷你播放器，采用 Tauri、React 和对音乐的热爱构建。",
+    "description": "轻量级 Spotify 迷你播放器，采用 Rust 和对音乐的热爱构建。",
     "product": "产品",
     "features": "功能",
     "download": "下载",

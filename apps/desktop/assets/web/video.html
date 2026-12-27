@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Orion video</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  /* Covers the stage at 16:9, whatever shape it has, then a little more, so
+     the edges where YouTube draws its overlays fall outside. */
+  #frame { position: absolute; top: 50%; left: 50%; pointer-events: none;
+    width: max(100vw, 177.78vh); height: max(100vh, 56.25vw);
+    transform: translate(-50%, -50%) scale(1.14); }
+  /* YouTube picks its stream by the player's size: half the size, scaled up. */
+  body.low #frame { width: max(50vw, 88.89vh); height: max(50vh, 28.125vw);
+    transform: translate(-50%, -50%) scale(2.28); }
+  #frame iframe, #frame > div { width: 100%; height: 100%; border: 0; display: block; }
+</style></head><body>
+<div id="frame"><div id="mount"></div></div>
+<script>
+// The YouTube IFrame player and nothing else: src/video.rs reads the reports
+// and decides when to play, seek and show it.
+const post = (type, data) => window.ipc.postMessage(JSON.stringify({ type, ...data }));
+let player = null, ready = false;
+const report = (extra) => {
+  if (ready) post("status", { state: player.getPlayerState(), duration: player.getDuration() || 0,
+    time: player.getCurrentTime() || 0, changed: false, ...extra });
+};
+const silenceCaptions = () => {
+  try { player.unloadModule("captions"); player.unloadModule("cc"); } catch {}
+};
+window.orion = {
+  load(videoId, startSeconds, play) {
+    if (!ready) return;
+    if (play) player.loadVideoById({ videoId, startSeconds });
+    else player.cueVideoById({ videoId, startSeconds });
+    player.mute();
+  },
+  play() { if (ready) player.playVideo(); },
+  pause() { if (ready) player.pauseVideo(); },
+  stop() { if (ready) player.stopVideo(); },
+  seek(seconds) { if (ready) player.seekTo(seconds, true); },
+  low(on) { document.body.classList.toggle("low", on); },
+  report,
+};
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player("mount", {
+    width: "100%", height: "100%",
+    // youtube.com, not youtube-nocookie.com: only its cookies carry the
+    // signed-in session, and with it YouTube Premium's missing ads.
+    host: "https://www.youtube.com",
+    playerVars: { autoplay: 0, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0,
+      playsinline: 1, mute: 1, cc_load_policy: 0, modestbranding: 1, enablejsapi: 1,
+      origin: location.origin },
+    events: {
+      onReady: () => { ready = true; silenceCaptions(); post("ready", {}); },
+      onStateChange: (event) => {
+        if (event.data === 1) silenceCaptions();
+        report({ changed: true });
+      },
+      onError: (event) => post("error", { code: event.data }),
+      onApiChange: silenceCaptions,
+    },
+  });
+};
+const script = document.createElement("script");
+script.src = "https://www.youtube.com/iframe_api";
+script.onerror = () => post("unavailable", {});
+document.head.appendChild(script);
+</script>
+</body></html>

@@ -155,8 +155,8 @@ with contributing code, documentation, themes, or ideas.
 | Tool | Version | Installation |
 |------|---------|--------------|
 | Node.js | 20.19.0+ | [nodejs.org](https://nodejs.org/) |
-| pnpm | 9+ | `npm install -g pnpm` |
-| Rust | Latest | [rustup.rs](https://rustup.rs/) |
+| pnpm | 10.26.2 | `npm install -g pnpm` |
+| Rust | via rustup | [rustup.rs](https://rustup.rs/) |
 
 For platform-specific requirements, see the [Building Guide](/dev/building/).
 
@@ -234,7 +234,6 @@ function processData(data) {
 
 ```rust
 // ✅ Good: Handle errors explicitly
-#[tauri::command]
 pub async fn save_setting(value: String) -> Result<(), String> {
     do_something()
         .map_err(|e| format!("Failed to save: {}", e))?;
@@ -242,13 +241,12 @@ pub async fn save_setting(value: String) -> Result<(), String> {
 }
 
 // ❌ Bad: Unwrap without context
-#[tauri::command]
 pub fn save_setting(value: String) {
     do_something().unwrap(); // Panics without explanation
 }
 ```
 
-### React Guidelines
+### React Guidelines (Website)
 
 ```tsx
 // ✅ Good: Functional component with proper typing
@@ -439,7 +437,7 @@ Want to contribute a theme?
 
 2. **Test your theme**
 
-   Place it in `apps/desktop/src/themes/` and test thoroughly.
+   Place it in `apps/desktop/assets/themes/` and test thoroughly.
 
 3. **Add to www themes**
 
@@ -451,7 +449,7 @@ Want to contribute a theme?
 </Steps>
 
 <Aside type="tip">
-Check out existing themes in `apps/desktop/src/themes/` for reference.
+Check out existing themes in `apps/desktop/assets/themes/` for reference.
 </Aside>
 
 ## Code of Conduct

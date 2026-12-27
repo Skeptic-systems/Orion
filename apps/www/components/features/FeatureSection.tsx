@@ -256,7 +256,7 @@ export function FeaturesSection() {
 
               <div className="flex items-center gap-2 rounded-lg bg-[#1DB954]/5 p-3">
                 <Zap className="h-4 w-4 text-[#1DB954]" />
-                <span className="text-xs font-medium">Powered by Tauri & Rust</span>
+                <span className="text-xs font-medium">Powered by Rust</span>
               </div>
             </div>
           </Card>

@@ -1,0 +1,96 @@
+[package]
+name = "orion"
+version = "0.10.0"
+description = "Orion"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[dependencies]
+egpui = "0.3.7"
+gpui = "0.3.0"
+gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }
+raw-window-handle = "0.6"
+csscolorparser = "0.7"
+rust-embed = { version = "8", features = ["debug-embed", "include-exclude"] }
+smallvec = "1"
+souvlaki = "0.8"
+semver = "1"
+cargo-packager-updater = "0.2.3"
+image = "0.25"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "6"
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.8", features = ["http1", "json"] }
+reqwest = { version = "0.12", features = ["json", "stream", "blocking"] }
+futures-util = "0.3"
+async-channel = "2"
+tempfile = "3"
+sha2 = "0.10"
+sha1 = "0.10"
+base64 = "0.22"
+url = "2.5"
+chrono = "0.4"
+rand = "0.9"
+lazy_static = "1.4"
+hex = "0.4"
+urlencoding = "2.1"
+webbrowser = "1.0"
+discord-rich-presence = "1.0"
+log = "0.4"
+anyhow = "1"
+regex = "1"
+cpal = "0.18"
+symphonia = { version = "0.6", default-features = false, features = ["aac", "isomp4", "mp3", "flac", "ogg", "vorbis", "pcm", "wav", "mkv", "alac"] }
+rtrb = "0.3"
+unicode-normalization = "0.1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+chacha20poly1305 = "0.10"
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+keyring = "2"
+
+[target.'cfg(windows)'.dependencies]
+wry = "0.57"
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Graphics_Dwm"] }
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_System_Com",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Registry",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[package.metadata.packager]
+product-name = "Orion"
+identifier = "com.modiostudio.minify"
+out-dir = "dist"
+binaries-dir = "target/release"
+before-packaging-command = "node scripts/prepare-audio.mjs && cargo build --release"
+license-file = "../../LICENSE"
+icons = ["assets/images/icon.ico"]
+resources = [{ src = "resources/audio", target = "resources/audio" }]
+
+[package.metadata.packager.nsis]
+installer-mode = "currentUser"
+# The Tauri app was installed in the same folder under this name.
+preinstall-section = '''
+Section
+  Delete "$INSTDIR\minify.exe"
+SectionEnd
+'''

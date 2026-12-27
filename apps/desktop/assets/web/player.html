@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Orion player</title></head><body>
+<script>
+// A thin bridge around Spotify's Web Playback SDK. Every decision is made in
+// Rust (src/spotify/web_playback.rs); this page only owns the SDK object,
+// because Spotify decrypts its audio nowhere but in a browser with Widevine.
+const post = (type, data) => window.ipc.postMessage(JSON.stringify({ type, ...data }));
+let player = null;
+let tokenWaiters = [];
+
+async function probe(keySystem) {
+  try {
+    const access = await navigator.requestMediaKeySystemAccess(keySystem, [{
+      initDataTypes: ["cenc"],
+      audioCapabilities: [{ contentType: 'audio/mp4;codecs="mp4a.40.2"' }],
+    }]);
+    // Access can resolve while the CDM is missing; creating keys needs it.
+    await access.createMediaKeys();
+    return { ok: true, detail: keySystem + ": ok" };
+  } catch (error) {
+    return { ok: false, detail: `${keySystem}: ${error?.name} ${error?.message}` };
+  }
+}
+
+function loadSdk() {
+  if (window.Spotify?.Player) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error("Spotify Web Playback SDK did not load in time")), 20000);
+    window.onSpotifyWebPlaybackSDKReady = () => { clearTimeout(timer); resolve(); };
+    document.getElementById("sdk")?.remove();
+    const script = document.createElement("script");
+    script.id = "sdk";
+    script.src = "https://sdk.scdn.co/spotify-player.js";
+    script.onerror = () => {
+      clearTimeout(timer);
+      reject(new Error("Could not load the Spotify Web Playback SDK"));
+    };
+    document.body.appendChild(script);
+  });
+}
+
+window.orion = {
+  async drm() {
+    const widevine = await probe("com.widevine.alpha");
+    post("drm", { widevine: widevine.ok, detail:
+      `secureContext=${isSecureContext} | origin=${location.origin} | ${widevine.detail}` });
+  },
+  async connect(run, volume) {
+    try {
+      await loadSdk();
+      const instance = new Spotify.Player({
+        name: "Orion",
+        volume,
+        enableMediaSession: true,
+        getOAuthToken: (callback) => { tokenWaiters.push(callback); post("token", { run }); },
+      });
+      player = instance;
+      for (const event of ["ready", "not_ready", "initialization_error", "authentication_error",
+        "account_error", "playback_error", "autoplay_failed", "player_state_changed"]) {
+        instance.addListener(event, (payload) => {
+          if (player === instance) post("spotify", { run, event, payload: payload ?? null });
+        });
+      }
+      if (!(await instance.connect())) post("refused", { run });
+    } catch (error) {
+      post("failed", { run, message: error?.message ?? String(error) });
+    }
+  },
+  token(token) {
+    for (const waiter of tokenWaiters.splice(0)) waiter(token);
+  },
+  disconnect() {
+    try { player?.disconnect(); } catch {}
+    player = null;
+    tokenWaiters = [];
+  },
+  call(id, method, ...args) {
+    if (!player) return post("done", { id, error: null });
+    Promise.resolve()
+      .then(() => player[method](...args))
+      .then(() => post("done", { id, error: null }),
+        (error) => post("done", { id, error: error?.message ?? String(error) }));
+  },
+};
+post("loaded", {});
+</script>
+</body></html>

@@ -8,7 +8,8 @@ apps/*/node_modules
 apps/*/.next
 apps/*/dist
 apps/*/build
-apps/*/src-tauri/target
+apps/*/target
+apps/desktop/resources
 .git
 
 

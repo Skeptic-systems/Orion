@@ -22,8 +22,8 @@
       "!**/apps/**/*/build",
       "!**/apps/www/components/ui",
       "!**/apps/www/styles",
-      "!**/apps/**/*/src-tauri/gen",
-      "!**/apps/**/*/src-tauri/target",
+      "!**/apps/desktop/target",
+      "!**/apps/desktop/resources",
       "!**/apps/www/app/globals.css"
     ]
   },

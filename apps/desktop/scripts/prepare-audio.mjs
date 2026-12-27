@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 
 const YT_DLP = "2026.08.19";
 const DENO = "v2.9.6";
-const root = fileURLToPath(new URL("../src-tauri/resources/audio/", import.meta.url));
+const root = fileURLToPath(new URL("../resources/audio/", import.meta.url));
 // yt-dlp's unpacked (onedir) builds: the single-file ones extract themselves to
 // a temp folder on every start, which added over a second to each song.
 const targets = {

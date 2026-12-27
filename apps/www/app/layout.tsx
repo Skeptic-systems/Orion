@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono"
 export const metadata: Metadata = {
   title: "Orion - Lightweight Spotify Mini Player",
   description:
-    "A beautiful desktop mini player for Spotify. Built with Tauri + React, featuring OAuth authentication, multiple layouts, and customizable themes.",
+    "A beautiful desktop mini player for Spotify. Written in Rust, featuring OAuth authentication, multiple layouts, and customizable themes.",
   icons: {
     icon: [
       {

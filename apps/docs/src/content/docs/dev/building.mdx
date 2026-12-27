@@ -3,7 +3,7 @@ title: Building from Source
 description: Complete guide to building Orion from source code.
 ---
 
-import { Tabs, TabItem, Steps, Aside, Card, CardGrid } from '@astrojs/starlight/components';
+import { Steps, Aside, Card, CardGrid } from '@astrojs/starlight/components';
 
 # Building from Source
 
@@ -12,27 +12,8 @@ to the project or creating a custom build.
 
 ## Build Overview
 
-```
-┌───────────────────────────────────────────────────────────────────────────────┐
-│                              Build Pipeline                                    │
-├───────────────────────────────────────────────────────────────────────────────┤
-│                                                                                │
-│   Source Code                   Build Process                    Output        │
-│   ────────────                  ─────────────                    ──────        │
-│                                                                                │
-│   ┌──────────────┐             ┌──────────────┐               ┌────────────┐  │
-│   │  React/TS    │─── Vite ───▶│   Bundled    │               │            │  │
-│   │  Frontend    │             │   JS/CSS     │───┐           │  Platform  │  │
-│   └──────────────┘             └──────────────┘   │           │  Specific  │  │
-│                                                    │─ Tauri ─▶│  Installer │  │
-│   ┌──────────────┐             ┌──────────────┐   │           │            │  │
-│   │   Rust       │─── Cargo ──▶│   Native     │───┘           │  .msi      │  │
-│   │   Backend    │             │   Binary     │               │  .dmg      │  │
-│   └──────────────┘             └──────────────┘               │  .deb      │  │
-│                                                                └────────────┘  │
-│                                                                                │
-└────────────────────────────────────────────────────────────────────────────────┘
-```
+The desktop app is one Rust crate. Cargo compiles it, and cargo-packager puts the program and its
+audio helpers into a Windows installer.
 
 ## Prerequisites
 
@@ -43,106 +24,41 @@ Ensure you have the following installed:
 | Tool | Version | Installation |
 |------|---------|--------------|
 | Node.js | 20.19.0+ | [nodejs.org](https://nodejs.org/) |
-| pnpm | 9+ | `npm install -g pnpm` |
-| Rust | Latest stable | [rustup.rs](https://rustup.rs/) |
+| pnpm | 10.26.2 | `npm install -g pnpm` |
+| Rust | via rustup | [rustup.rs](https://rustup.rs/) |
 | Git | Any recent | [git-scm.com](https://git-scm.com/) |
 
 **Verify installations:**
 
 ```bash
 node --version   # Should be 20.19.0 or higher
-pnpm --version   # Should be 9.x or higher
-rustc --version  # Should be 1.70.x or higher
-cargo --version  # Should match rustc version
+pnpm --version   # Should be 10.x
+rustup --version
 ```
 
-### Platform-Specific Requirements
+rustup installs the Rust version pinned in `apps/desktop/rust-toolchain.toml` on the first build.
 
-<Tabs>
-  <TabItem label="Windows">
-    **Microsoft Visual Studio Build Tools**
+### Windows
 
-    Required for compiling native Rust code:
+**Microsoft Visual Studio Build Tools** are required for compiling native Rust code:
 
-    ```powershell
-    # Using winget
-    winget install Microsoft.VisualStudio.2022.BuildTools
+```powershell
+# Using winget
+winget install Microsoft.VisualStudio.2022.BuildTools
 
-    # Or download from:
-    # https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022
-    ```
+# Or download from:
+# https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022
+```
 
-    During installation, select:
-    - "Desktop development with C++"
+During installation, select "Desktop development with C++".
 
-    **WebView2 Runtime**
+The **WebView2 Runtime** is usually pre-installed on Windows 10/11. If not, download it from
+[Microsoft](https://developer.microsoft.com/en-us/microsoft-edge/webview2/).
 
-    Usually pre-installed on Windows 10/11. If not:
-    - Download from [Microsoft](https://developer.microsoft.com/en-us/microsoft-edge/webview2/)
-  </TabItem>
-  <TabItem label="macOS">
-    **Xcode Command Line Tools**
-
-    ```bash
-    xcode-select --install
-    ```
-
-    This provides:
-    - C/C++ compiler (clang)
-    - Development headers
-    - Build utilities
-
-    <Aside type="note">
-      Full Xcode is not required - just the Command Line Tools.
-    </Aside>
-  </TabItem>
-  <TabItem label="Linux">
-    **Debian/Ubuntu:**
-
-    ```bash
-    sudo apt update
-    sudo apt install -y \
-      libwebkit2gtk-4.1-dev \
-      build-essential \
-      curl \
-      wget \
-      file \
-      libxdo-dev \
-      libssl-dev \
-      libayatana-appindicator3-dev \
-      librsvg2-dev
-    ```
-
-    **Fedora:**
-
-    ```bash
-    sudo dnf install -y \
-      webkit2gtk4.1-devel \
-      openssl-devel \
-      curl \
-      wget \
-      file \
-      libxdo-devel \
-      libappindicator-gtk3-devel \
-      librsvg2-devel
-    ```
-
-    **Arch Linux:**
-
-    ```bash
-    sudo pacman -S --needed \
-      webkit2gtk-4.1 \
-      base-devel \
-      curl \
-      wget \
-      file \
-      openssl \
-      appmenu-gtk-module \
-      libappindicator-gtk3 \
-      librsvg
-    ```
-  </TabItem>
-</Tabs>
+<Aside type="note">
+Orion is built and released for Windows only. macOS and Linux builds are untested, and would have no
+Spotify playback inside the app and no music videos.
+</Aside>
 
 ## Clone and Setup
 
@@ -168,101 +84,47 @@ cargo --version  # Should match rustc version
 
 ## Development Build
 
-Run the desktop app in development mode with hot reload:
-
 ```bash
 pnpm desktop:dev
 ```
 
-This command:
-1. Starts the Vite development server (port 1420)
-2. Compiles the Rust backend in debug mode
-3. Opens the development window
-4. Enables hot module replacement (HMR) for React
+This fetches the audio helpers (yt-dlp and Deno) on the first run, compiles the app in debug mode and
+starts it. The first build compiles all dependencies and takes several minutes; later ones only
+rebuild what changed. There is no hot reload, so restart the command after a change.
 
-```
-┌───────────────────────────────────────────────────────────────────────────────┐
-│                          Development Mode                                      │
-├───────────────────────────────────────────────────────────────────────────────┤
-│                                                                                │
-│   Terminal Output:                                                             │
-│                                                                                │
-│   $ pnpm desktop:dev                                                          │
-│                                                                                │
-│   > desktop@0.0.1 dev                                                         │
-│   > tauri dev                                                                 │
-│                                                                                │
-│        Info Watching for file changes...                                      │
-│   ┌──────────────────────────────────────────┐                               │
-│   │  VITE v5.x.x  ready in 500ms            │                               │
-│   │  ➜  Local:   http://localhost:1420/     │                               │
-│   └──────────────────────────────────────────┘                               │
-│                                                                                │
-│   Compiling minify v0.1.0...                                                  │
-│   Finished `dev` profile [unoptimized + debuginfo]                           │
-│                                                                                │
-│   [Window opens with Orion application]                                      │
-│                                                                                │
-└────────────────────────────────────────────────────────────────────────────────┘
-```
-
-<Aside type="tip">
-**Hot Reload Behavior:**
-- Frontend (React) changes: Instant reload
-- Rust backend changes: Requires rebuild (~10-30 seconds)
-- Theme JSON changes: Requires app restart
-</Aside>
-
-### Development with DevTools
-
-Open the WebView DevTools for debugging:
+To run the tests:
 
 ```bash
-# Press F12 in the app window
-# Or right-click → Inspect Element
+cd apps/desktop
+cargo test
+```
+
+### Testing Without Your Own Data
+
+Set `ORION_DATA_DIR` to a folder to keep settings there and use separate keyring entries:
+
+```powershell
+$env:ORION_DATA_DIR = "C:\temp\orion-test"
+pnpm desktop:dev
 ```
 
 ## Production Build
-
-Build optimized installers for distribution:
 
 ```bash
 pnpm desktop:build
 ```
 
-This creates platform-specific installers:
+The installer ends up in `apps/desktop/dist/` as `orion_x.x.x_x64-setup.exe`.
 
-### Output Locations
+## Releases
 
-```
-apps/desktop/src-tauri/target/release/bundle/
-├── msi/                    # Windows installer
-│   └── Orion_x.x.x_x64.msi
-├── nsis/                   # Windows NSIS installer
-│   └── Orion_x.x.x_x64-setup.exe
-├── dmg/                    # macOS disk image
-│   └── Orion_x.x.x_x64.dmg
-├── macos/                  # macOS app bundle
-│   └── Orion.app
-├── deb/                    # Debian package
-│   └── minify_x.x.x_amd64.deb
-├── rpm/                    # Red Hat package
-│   └── minify-x.x.x.x86_64.rpm
-└── appimage/               # Universal Linux
-    └── Orion_x.x.x_amd64.AppImage
-```
+The "Build and Release Desktop" workflow on GitHub builds the installer, signs it for the in-app
+updater and publishes the release. It needs two repository secrets:
 
-### Build with Embedded Client ID
-
-For official releases, embed the Spotify Client ID at build time:
-
-```bash
-SPOTIFY_CLIENT_ID=your_client_id pnpm desktop:build
-```
-
-<Aside type="caution">
-Never commit Client IDs to version control. Use environment variables or CI/CD secrets.
-</Aside>
+| Secret | Purpose |
+|--------|---------|
+| `TAURI_SIGNING_PRIVATE_KEY` | Signs updates (the name is from the former Tauri app) |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Password of that key |
 
 ## All Build Scripts
 
@@ -282,53 +144,14 @@ Never commit Client IDs to version control. Use environment variables or CI/CD s
 | `pnpm test` | Run quality gates |
 | `pnpm format` | Format all code with Biome |
 
-## Environment Variables
-
-### Development
-
-Create a `.env` file in `apps/desktop/` for development:
-
-```bash
-# Optional: Custom Spotify Client ID for development
-VITE_SPOTIFY_CLIENT_ID=your_development_client_id
-```
-
-### Production
-
-For production builds, set environment variables before building:
-
-```bash
-# Required for official releases
-SPOTIFY_CLIENT_ID=production_client_id
-
-# Optional: Enable debug logging
-RUST_LOG=debug
-```
-
-### CI/CD Secrets
-
-For GitHub Actions, set these repository secrets:
-
-| Secret | Purpose |
-|--------|---------|
-| `SPOTIFY_CLIENT_ID` | Embedded in production builds |
-| `APPLE_SIGNING_IDENTITY` | macOS code signing (optional) |
-| `APPLE_ID` | macOS notarization (optional) |
-| `WINDOWS_CERTIFICATE` | Windows code signing (optional) |
-
 ## Troubleshooting
 
 ### Rust Compilation Fails
 
 ```bash
-# Update Rust to latest stable
-rustup update stable
-
-# Clean Cargo cache and rebuild
-cd apps/desktop/src-tauri
+cd apps/desktop
 cargo clean
-cd ../../..
-pnpm desktop:dev
+cargo build
 ```
 
 ### Node Module Issues
@@ -340,90 +163,14 @@ rm -rf apps/*/node_modules
 pnpm install
 ```
 
-### Tauri CLI Issues
+### Windows Issues
 
-```bash
-# Update Tauri CLI
-pnpm add -D @tauri-apps/cli@latest -w
+**"LINK : fatal error LNK1181"**
+- Install Visual Studio Build Tools with C++ support
+- Restart your terminal after installation
 
-# Or reinstall
-pnpm remove @tauri-apps/cli
-pnpm add -D @tauri-apps/cli
-```
-
-### Platform-Specific Issues
-
-<Tabs>
-  <TabItem label="Windows">
-    **"LINK : fatal error LNK1181"**
-    - Install Visual Studio Build Tools with C++ support
-    - Restart your terminal after installation
-
-    **WebView2 not found**
-    - Download and install WebView2 from Microsoft
-    - Restart after installation
-  </TabItem>
-  <TabItem label="macOS">
-    **"xcrun: error: invalid active developer path"**
-    ```bash
-    xcode-select --install
-    ```
-
-    **Code signing issues**
-    - For development, signing is not required
-    - For distribution, see [Tauri signing docs](https://tauri.app/v2/guides/distribution/sign-macos/)
-  </TabItem>
-  <TabItem label="Linux">
-    **"webkit2gtk not found"**
-    ```bash
-    # Check if installed
-    pkg-config --modversion webkit2gtk-4.1
-
-    # Install if missing (Debian/Ubuntu)
-    sudo apt install libwebkit2gtk-4.1-dev
-    ```
-
-    **"libayatana-appindicator not found"**
-    ```bash
-    sudo apt install libayatana-appindicator3-dev
-    ```
-  </TabItem>
-</Tabs>
-
-### Build Performance
-
-For faster builds during development:
-
-```bash
-# Use incremental compilation (default in dev mode)
-pnpm desktop:dev
-
-# For production, use release profile optimization
-pnpm desktop:build
-```
-
-## Cross-Compilation
-
-Tauri supports limited cross-compilation. For best results, build on each target platform:
-
-| Build On | Can Target |
-|----------|------------|
-| Windows | Windows only |
-| macOS | macOS only |
-| Linux | Linux only |
-
-For multi-platform releases, use GitHub Actions with matrix builds:
-
-```yaml
-jobs:
-  build:
-    strategy:
-      matrix:
-        include:
-          - platform: windows-latest
-          - platform: macos-latest
-          - platform: ubuntu-22.04
-```
+**"Access is denied" while building**
+- Close Orion first; Windows locks the running program
 
 ## Next Steps
 

@@ -105,7 +105,7 @@ Migration guide available at docs/migration/v1-to-v2.md
 ### Dependency Update
 
 ```text
-chore(deps): update @tauri-apps/api to v2.1.0
+chore(deps): update egpui to v0.3.7
 ```
 
 ### Documentation

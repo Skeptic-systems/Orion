@@ -22,11 +22,11 @@ stored, how your data is protected, and what privacy measures are in place.
 │   ├────────────────────────────────────────────────────────────────────┤    │
 │   │                                                                     │    │
 │   │   ┌──────────────┐    ┌──────────────┐    ┌──────────────┐        │    │
-│   │   │   React UI   │    │  State Mgmt  │    │  AI Client   │        │    │
-│   │   │  (Webview)   │    │   (Memory)   │    │  (Vercel AI) │        │    │
+│   │   │  Interface   │    │  State Mgmt  │    │  AI Client   │        │    │
+│   │   │   (egpui)    │    │   (Memory)   │    │   (Rust)     │        │    │
 │   │   └──────┬───────┘    └──────────────┘    └──────┬───────┘        │    │
 │   │          │                                        │                │    │
-│   │          │ IPC (Tauri Commands)                   │ HTTPS          │    │
+│   │          │ Direct calls                           │ HTTPS          │    │
 │   │          ▼                                        ▼                │    │
 │   │   ┌──────────────────────────────────────────────────────────┐    │    │
 │   │   │                     Rust Backend                          │    │    │

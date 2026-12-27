@@ -20,8 +20,7 @@ exists in a subdirectory.
 Orion is a pnpm monorepo for a Spotify-focused desktop mini player and its web
 presence.
 
-- `apps/desktop`: Tauri 2 desktop app with a React/Vite/Tailwind frontend and a
-  Rust backend.
+- `apps/desktop`: Rust desktop app, interface built with egpui on GPUI.
 - `apps/www`: Next.js marketing/download site.
 - `apps/docs`: Astro Starlight documentation site.
 - `.changeset`: release notes and version bump entries.
@@ -32,13 +31,13 @@ Core desktop responsibilities:
 - Spotify OAuth PKCE login and token refresh.
 - Secure credential storage through the OS keyring.
 - Playback state, controls, layouts, themes, settings, and AI DJ features.
-- AI provider integration through the Vercel AI SDK.
+- AI provider integration (OpenAI, Anthropic, Google, Groq).
 
 ## Required Tooling
 
 - Node.js `>=20.19.0`
 - pnpm `10.26.2`
-- Rust toolchain with Tauri platform prerequisites
+- Rust through rustup; the version is pinned in `apps/desktop/rust-toolchain.toml`
 
 Do not add Git hook tooling for quality gates. Quality checks should be explicit
 scripts or CI steps, not commit hooks.
@@ -49,8 +48,9 @@ Run commands from the repository root unless noted otherwise.
 
 - `pnpm install`: install workspace dependencies.
 - `pnpm dev`: run workspace dev tasks through Turborepo.
-- `pnpm desktop:dev`: start the Tauri desktop app in development.
-- `pnpm desktop:build`: build the desktop app.
+- `pnpm desktop:dev`: start the desktop app in development.
+- `pnpm desktop:build`: build the Windows installer into `apps/desktop/dist`.
+- `cargo test` (in `apps/desktop`): run the desktop tests.
 - `pnpm desktop:clear`: clear desktop credentials and settings.
 - `pnpm www:dev`: start the Next.js site.
 - `pnpm www:build`: build the Next.js site.
@@ -72,36 +72,30 @@ run broader gates if the change touches shared behavior, tooling, or CI.
 - Use TypeScript types deliberately; avoid `any`.
 - Prefer static imports at the top of files.
 - Keep React components focused and typed.
-- Use Tailwind CSS and existing component conventions.
+- Use Tailwind CSS and existing component conventions in `apps/www`.
 - Keep comments sparse and useful; explain non-obvious decisions, not obvious
   operations.
 - Do not store secrets, tokens, or API keys in source files.
-- Keep generated files and Tauri schema output out of manual refactors unless
-  the task explicitly requires regeneration.
+- Keep generated files out of manual refactors unless the task explicitly
+  requires regeneration.
 
 ## Desktop Architecture Notes
 
-Frontend paths:
+All paths are in `apps/desktop`:
 
-- Entry: `apps/desktop/src/main.tsx`
-- UI root: `apps/desktop/src/ui/index.tsx`
-- Views: `apps/desktop/src/ui/views/`
-- Layouts: `apps/desktop/src/ui/layouts/`
-- Components: `apps/desktop/src/ui/components/`
-- Themes: `apps/desktop/src/themes/*.json`
-- Global styles: `apps/desktop/src/ui/global.css`
+- Entry: `src/main.rs`
+- Interface: `src/ui/` (advanced themes in `dress.rs` and `backdrop.rs`)
+- Playback: `src/session.rs`, `src/now.rs`, `src/audio.rs`, `src/spotify/`
+- AI DJ: `src/ai/`
+- Settings, keyring, sign-in, other music services: `src/backend/`
+- Hidden web view for Spotify playback and music videos: `src/webhost.rs`,
+  `assets/web/` (Windows only)
+- Built-in themes: `assets/themes/*.json`
+- Updater: `src/updater.rs`
+- Installer settings: `Cargo.toml`, `[package.metadata.packager]`
 
-Rust/Tauri paths:
-
-- Config: `apps/desktop/src-tauri/tauri.conf.json`
-- Entry: `apps/desktop/src-tauri/src/main.rs`
-- Tauri library: `apps/desktop/src-tauri/src/lib.rs`
-- Settings: `apps/desktop/src-tauri/src/settings.rs`
-- Spotify auth: `apps/desktop/src-tauri/src/spotify_auth.rs`
-- Music video YouTube session: `apps/desktop/src-tauri/src/music_video.rs`
-
-Use Tauri commands for frontend/backend interactions and keep credential access
-in the Rust/keyring layer.
+Keep credential access in `src/backend/`. Test with `ORION_DATA_DIR=<folder>`
+so your own settings and keyring entries stay untouched.
 
 ## Security And Auth
 

@@ -3,7 +3,7 @@ title: Orion Documentation
 description: Complete documentation for Orion - the lightweight Spotify mini player for your desktop.
 template: splash
 hero:
-  tagline: Beautiful, lightweight Spotify mini player for your desktop. Built with Tauri + React.
+  tagline: Beautiful, lightweight Spotify mini player for your desktop. Written in Rust.
   image:
     file: ../../assets/logo.png
   actions:
@@ -28,7 +28,7 @@ screen – just pure music control at your fingertips.
 
 <CardGrid stagger>
   <Card title="Lightning Fast" icon="rocket">
-    Built with Tauri and Rust for native performance. Minimal memory footprint, maximum speed.
+    Written in Rust for native performance. Minimal memory footprint, maximum speed.
   </Card>
   <Card title="Beautiful Themes" icon="seti:svg">
     Choose from carefully crafted themes like Catppuccin, Dracula, and more. Or create your own.
@@ -71,7 +71,7 @@ screen – just pure music control at your fingertips.
 <CardGrid>
   <LinkCard
     title="Installation Guide"
-    description="Get Orion running on Windows, macOS, or Linux in minutes."
+    description="Get Orion running on Windows in minutes."
     href="/guides/installation/"
   />
   <LinkCard
@@ -126,7 +126,7 @@ screen – just pure music control at your fingertips.
   />
   <LinkCard
     title="Building from Source"
-    description="Complete guide to building Orion on Windows, macOS, and Linux."
+    description="Complete guide to building Orion from source."
     href="/dev/building/"
   />
   <LinkCard
@@ -166,13 +166,13 @@ screen – just pure music control at your fingertips.
   </div>
   <div class="feature-card">
     <div class="feature-icon">💻</div>
-    <h3>Cross Platform</h3>
-    <p>Native apps for Windows, macOS, and Linux. Same great experience everywhere.</p>
+    <h3>Native App</h3>
+    <p>A native Windows app. macOS and Linux are available up to v0.9.1.</p>
   </div>
   <div class="feature-card">
     <div class="feature-icon">🚀</div>
     <h3>Lightweight</h3>
-    <p>Under 10MB download. Uses less than 50MB RAM while running.</p>
+    <p>No Electron and no web frontend. The interface is drawn on the GPU.</p>
   </div>
   <div class="feature-card">
     <div class="feature-icon">🔐</div>
@@ -187,12 +187,10 @@ Orion is built with modern, efficient technologies:
 
 | Component | Technology | Purpose |
 |-----------|------------|---------|
-| Runtime | Tauri 2.0 | Native desktop shell |
-| Backend | Rust | Secure operations, OAuth |
-| Frontend | React 18 | User interface |
-| Build | Vite | Fast bundling |
-| AI | Vercel AI SDK | Multi-provider AI support |
-| Styling | CSS Variables | Dynamic theming |
+| Language | Rust | The whole desktop app |
+| Interface | egpui on GPUI | Native windows drawn on the GPU |
+| Web view | WebView2 | Spotify playback and music videos |
+| Styling | JSON themes | Dynamic theming |
 
 ---
 

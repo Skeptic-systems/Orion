@@ -8,8 +8,7 @@ import { Card, CardGrid, Aside } from '@astrojs/starlight/components';
 # Welcome to Orion
 
 Orion is a **lightweight, beautiful Spotify mini player** designed to enhance your music experience
-without getting in the way. Built with modern technologies like [Tauri](https://tauri.app/) and
-[React](https://react.dev/), it delivers native performance while maintaining a sleek, customizable interface.
+without getting in the way. Written in Rust with a native interface, it delivers native performance while maintaining a sleek, customizable interface.
 
 ## What is Orion?
 
@@ -43,7 +42,7 @@ within reach.
     A small, always-accessible window that doesn't disrupt your workflow.
   </Card>
   <Card title="Native Performance" icon="laptop">
-    Built with Rust and Tauri for minimal resource usage and instant responsiveness.
+    Built entirely in Rust for minimal resource usage and instant responsiveness.
   </Card>
   <Card title="Beautiful Themes" icon="seti:svg">
     Choose from multiple carefully crafted themes or create your own.
@@ -140,46 +139,13 @@ for Orion to work.
 
 ## Architecture Overview
 
-Orion is built with a modern, efficient architecture:
+Orion is a single Rust program:
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                           Orion Architecture                                    │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                  │
-│   ┌─────────────────────────────────────────────────────────────────────────┐   │
-│   │                     Frontend (React + TypeScript)                        │   │
-│   │                                                                          │   │
-│   │   • UI Components (Player, Settings, AI DJ)                             │   │
-│   │   • State Management (React Hooks)                                       │   │
-│   │   • Theme System (CSS Variables)                                         │   │
-│   │   • AI SDK Integration (Vercel AI)                                       │   │
-│   └─────────────────────────────────────────────────────────────────────────┘   │
-│                                       │                                          │
-│                                       │ Tauri IPC                                │
-│                                       ▼                                          │
-│   ┌─────────────────────────────────────────────────────────────────────────┐   │
-│   │                        Backend (Rust + Tauri)                            │   │
-│   │                                                                          │   │
-│   │   • OAuth PKCE Authentication                                            │   │
-│   │   • Secure Keyring Access                                                │   │
-│   │   • Settings Management                                                  │   │
-│   │   • Window Management                                                    │   │
-│   └─────────────────────────────────────────────────────────────────────────┘   │
-│                                                                                  │
-└──────────────────────────────────────────────────────────────────────────────────┘
-```
+- **Interface**: windows, player, settings and AI DJ, drawn natively with egpui on GPUI
+- **Playback**: Spotify, YouTube, SoundCloud and Jellyfin behind one player
+- **Credentials**: OAuth PKCE sign-in, with tokens and keys in the OS keyring
 
-### Why Tauri?
-
-We chose Tauri over Electron for several reasons:
-
-| Aspect | Tauri (Orion) | Electron |
-|--------|----------------|----------|
-| Bundle Size | ~10MB | 50-150MB |
-| Memory Usage | ~50MB | 150-300MB |
-| Security | Rust backend, minimal attack surface | Node.js backend |
-| Startup Time | < 1 second | 2-5 seconds |
+See the [Architecture](/dev/architecture/) page for the details.
 
 ## What's Next?
 

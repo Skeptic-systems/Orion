@@ -9,7 +9,7 @@
     "badge": "Open Source",
     "titleBefore": "Dein",
     "titleAfter": ", Wunderschön Minimiert",
-    "description": "Ein leichtgewichtiger Desktop-Mini-Player für Spotify. Mit Tauri + React gebaut, bietet OAuth-Authentifizierung, mehrere Layouts und ein natives Gefühl.",
+    "description": "Ein leichtgewichtiger Desktop-Mini-Player für Spotify. In Rust geschrieben, bietet OAuth-Authentifizierung, mehrere Layouts und ein natives Gefühl.",
     "downloadButton": "Jetzt Herunterladen",
     "githubButton": "Auf GitHub ansehen"
   },
@@ -30,7 +30,7 @@
     },
     "performance": {
       "title": "Blitzschnell",
-      "description": "Mit Tauri und Rust für außergewöhnliche Performance und minimalen Ressourcenverbrauch gebaut."
+      "description": "Mit Rust für außergewöhnliche Performance und minimalen Ressourcenverbrauch gebaut."
     },
     "secure": {
       "title": "Sicher & Privat",
@@ -43,12 +43,12 @@
   },
   "download": {
     "sectionTitle": "Orion Herunterladen",
-    "sectionDescription": "Starte kostenlos mit Orion. Verfügbar für Windows und Linux.",
+    "sectionDescription": "Starte kostenlos mit Orion. Verfügbar für Windows.",
     "latestVersion": "Neueste Version",
     "loading": "Lade Release-Informationen...",
     "windowsDescription": "Windows 10/11 (64-bit)",
-    "macosDescription": "macOS 11+ (Intel & Apple Silicon)",
-    "linuxDescription": "Ubuntu, Debian, Fedora (64-bit)",
+    "macosDescription": "macOS 11+ (Intel & Apple Silicon), v0.9.1",
+    "linuxDescription": "Ubuntu, Debian, Fedora (64-bit), v0.9.1",
     "downloadButton": "Herunterladen",
     "viewReleases": "Alle Releases ansehen",
     "systemRequirements": "Systemanforderungen und Installationsanleitung",
@@ -139,7 +139,7 @@
     "viewAll": "Alle ansehen →"
   },
   "footer": {
-    "description": "Ein leichtgewichtiger Spotify-Mini-Player, gebaut mit Tauri, React und Liebe zur Musik.",
+    "description": "Ein leichtgewichtiger Spotify-Mini-Player, gebaut mit Rust und Liebe zur Musik.",
     "product": "Produkt",
     "features": "Features",
     "download": "Download",

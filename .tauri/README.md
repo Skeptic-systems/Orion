@@ -1,6 +1,7 @@
-# Tauri Keys
+# Update signing key
 
-This folder contains the public key for update verification.
+This folder contains the public key for update verification. The folder and the secrets keep the names
+they had under Tauri; the key is the same one.
 
 ## Files
 

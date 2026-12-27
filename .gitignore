@@ -52,7 +52,7 @@ coverage/
 # TypeScript
 *.tsbuildinfo
 
-# Rust/Tauri
+# Rust
 target/
 *.exe
 *.msi
@@ -61,7 +61,7 @@ target/
 *.deb
 *.rpm
 Cargo.lock
-!apps/desktop/src-tauri/Cargo.lock
+!apps/desktop/Cargo.lock
 
 # Vercel
 .vercel
@@ -73,5 +73,4 @@ apps/*/build
 apps/*/out
 apps/*/.next
 apps/*/.astro
-apps/*/src-tauri/target
-apps/*/src-tauri/WixTools
+apps/desktop/resources

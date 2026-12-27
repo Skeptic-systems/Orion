@@ -94,23 +94,10 @@ jobs:
           echo "Next release: $next (previous: $previous_tag)"
 
   build:
-    name: Build (${{ matrix.platform.name }})
+    name: Build (Windows)
     needs: determine-version
-    strategy:
-      fail-fast: false
-      matrix:
-        platform:
-          - name: Windows
-            os: windows-latest
-            args: --bundles nsis,msi
-          - name: Linux
-            os: ubuntu-22.04
-            args: --verbose --bundles deb,appimage,rpm
-          - name: macOS (Universal)
-            os: macos-latest
-            args: --target universal-apple-darwin --bundles dmg
-
-    runs-on: ${{ matrix.platform.os }}
+    # Spotify playback and music videos need WebView2, so Orion ships for Windows only.
+    runs-on: windows-latest
 
     steps:
       - name: Checkout
@@ -124,155 +111,56 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
 
-      - name: Get pnpm store directory
-        id: pnpm_store
-        shell: bash
-        run: |
-          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_OUTPUT
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter desktop
 
-      - name: Setup pnpm cache
-        uses: actions/cache@v5
-        with:
-          path: ${{ steps.pnpm_store.outputs.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-
-      - name: Install Linux dependencies
-        if: matrix.platform.os == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-
-      - name: Install Rust (stable)
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Add Rust targets (macOS Universal)
-        if: contains(matrix.platform.os, 'macos')
-        run: |
-          rustup target add x86_64-apple-darwin
-          rustup target add aarch64-apple-darwin
+      - name: Install the pinned Rust toolchain
+        working-directory: apps/desktop
+        run: rustup toolchain install
 
       - name: Rust cache
         uses: swatinem/rust-cache@v2
         with:
-          workspaces: './apps/desktop/src-tauri -> target'
+          workspaces: apps/desktop
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Update version in tauri.conf.json
+      - name: Set the version
         shell: bash
-        run: |
-          VERSION="${{ needs.determine-version.outputs.version_without_v }}"
-          node -e "
-            const fs = require('fs');
-            const configPath = 'apps/desktop/src-tauri/tauri.conf.json';
-            const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-            config.version = '${VERSION}';
-            fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n');
-          "
-          echo "Updated tauri.conf.json version to ${VERSION}"
-
-      - name: Configure Linux audio library lookup
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          # linuxdeploy also scans yt-dlp's libraries, some of which (libpython) only exist in
-          # yt-dlp's _internal folder. System dirs must come first: _internal also ships an old
-          # libz that breaks system tools linuxdeploy runs, like gtk-query-immodules-3.0.
-          echo "LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu:/lib/x86_64-linux-gnu:$GITHUB_WORKSPACE/apps/desktop/src-tauri/resources/audio/linux-x86_64/yt-dlp/_internal${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
-
-      - name: Build Tauri app
-        uses: tauri-apps/tauri-action@v0
+        working-directory: apps/desktop
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          projectPath: apps/desktop
-          tauriScript: pnpm tauri
-          args: ${{ matrix.platform.args }}
+          VERSION: ${{ needs.determine-version.outputs.version_without_v }}
+        run: |
+          set -euo pipefail
+          sed -i "0,/^version = .*/s//version = \"${VERSION}\"/" Cargo.toml
+          grep -m1 -x "version = \"${VERSION}\"" Cargo.toml
+
+      - name: Build and sign the installer
+        shell: bash
+        env:
+          CARGO_PACKAGER_SIGN_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm desktop:build
+
+      - name: Name the installer like earlier releases
+        shell: bash
+        working-directory: apps/desktop/dist
+        env:
+          VERSION: ${{ needs.determine-version.outputs.version_without_v }}
+        run: |
+          set -euo pipefail
+          mkdir release
+          mv "orion_${VERSION}_x64-setup.exe" "release/Orion_${VERSION}_x64-setup.exe"
+          mv "orion_${VERSION}_x64-setup.exe.sig" "release/Orion_${VERSION}_x64-setup.exe.sig"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: artifacts-${{ matrix.platform.os }}
-          path: |
-            apps/desktop/src-tauri/target/release/bundle/**/*.exe
-            apps/desktop/src-tauri/target/release/bundle/**/*.exe.sig
-            apps/desktop/src-tauri/target/release/bundle/**/*.msi
-            apps/desktop/src-tauri/target/release/bundle/**/*.msi.sig
-            apps/desktop/src-tauri/target/release/bundle/**/*.deb
-            apps/desktop/src-tauri/target/release/bundle/**/*.deb.sig
-            apps/desktop/src-tauri/target/release/bundle/**/*.rpm
-            apps/desktop/src-tauri/target/release/bundle/**/*.rpm.sig
-            apps/desktop/src-tauri/target/release/bundle/**/*.AppImage
-            apps/desktop/src-tauri/target/release/bundle/**/*.AppImage.sig
-            apps/desktop/src-tauri/target/release/bundle/**/*.dmg
-            apps/desktop/src-tauri/target/release/bundle/**/*.dmg.sig
-            apps/desktop/src-tauri/target/release/bundle/**/*.app.tar.gz
-            apps/desktop/src-tauri/target/release/bundle/**/*.app.tar.gz.sig
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.exe
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.exe.sig
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.msi
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.msi.sig
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.deb
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.deb.sig
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.rpm
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.rpm.sig
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.AppImage
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.AppImage.sig
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.dmg
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.dmg.sig
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.app.tar.gz
-            apps/desktop/src-tauri/target/**/release/bundle/**/*.app.tar.gz.sig
-          if-no-files-found: warn
-
-  flatpak:
-    name: Build Flatpak
-    needs: [determine-version, build]
-    runs-on: ubuntu-22.04
-    container:
-      image: bilelmoussaoui/flatpak-github-actions:gnome-47
-      options: --privileged
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Download Linux artifacts
-        uses: actions/download-artifact@v7
-        with:
-          name: artifacts-ubuntu-22.04
-          path: linux-artifacts
-
-      - name: Stage .deb for Flatpak build
-        run: |
-          set -euo pipefail
-          deb=$(find linux-artifacts -name '*.deb' | head -1)
-          if [ -z "$deb" ]; then
-            echo "No .deb artifact found; cannot build Flatpak" >&2
-            exit 1
-          fi
-          echo "Using $deb"
-          cp "$deb" apps/desktop/flatpak/minify.deb
-
-      - name: Build Flatpak bundle
-        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
-        with:
-          bundle: Orion_${{ needs.determine-version.outputs.version_without_v }}_x86_64.flatpak
-          manifest-path: apps/desktop/flatpak/com.modiostudio.minify.yml
-          cache-key: flatpak-builder-${{ github.sha }}
-
-      - name: Upload Flatpak artifact
-        uses: actions/upload-artifact@v6
-        with:
-          name: artifacts-flatpak
-          path: Orion_*.flatpak
-          if-no-files-found: warn
+          name: artifacts-windows
+          path: apps/desktop/dist/release/*
+          if-no-files-found: error
 
   release:
     name: Create Release
-    needs: [determine-version, build, flatpak]
+    needs: [determine-version, build]
     runs-on: ubuntu-latest
 
     steps:
@@ -373,17 +261,8 @@ jobs:
         run: |
           mkdir -p release_files
           
-          # Find and copy all release artifacts including signatures
-          find artifacts -type f \( \
-            -name "*.exe" -o -name "*.exe.sig" \
-            -o -name "*.msi" -o -name "*.msi.sig" \
-            -o -name "*.deb" -o -name "*.deb.sig" \
-            -o -name "*.rpm" -o -name "*.rpm.sig" \
-            -o -name "*.AppImage" -o -name "*.AppImage.sig" \
-            -o -name "*.dmg" -o -name "*.dmg.sig" \
-            -o -name "*.app.tar.gz" -o -name "*.app.tar.gz.sig" \
-            -o -name "*.flatpak" \
-          \) -exec cp {} release_files/ \;
+          find artifacts -type f \( -name "*.exe" -o -name "*.exe.sig" \) \
+            -exec cp {} release_files/ \;
           
           # List collected files
           echo "Collected files:"
@@ -403,7 +282,7 @@ jobs:
           NOTES: Automatic update to ${{ needs.determine-version.outputs.version }}.
           OUT: release_files/latest.json
         run: |
-          node apps/desktop/src-tauri/scripts/generate-latest-json.js
+          node apps/desktop/scripts/generate-latest-json.js
           echo "--- latest.json ---"
           cat release_files/latest.json
 
